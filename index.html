@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050607">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mood">
+  <meta name="description" content="Mood — трекер привычек и настроения">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <title>Mood — Habit Tracker</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050607;--panel:#111315;--muted:#777b80;--line:#202326;--green:#9cff59;--pink:#ff5b83;--yellow:#f4df43;--blue:#78d8ff;--orange:#ff9238;--purple:#a995ff;--nav:rgba(22,24,26,.88)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f7f7f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+    body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+    button,input,textarea,select{font:inherit}button{color:inherit;border:0;cursor:pointer}
+    .app{max-width:560px;margin:0 auto;min-height:100dvh;padding:14px 16px 104px;position:relative}
+    .top{height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .top h1{font-size:21px;letter-spacing:-.6px;margin:0;font-weight:700}
+    .subtle{color:#8b9094;font-size:12px}
+    .pill{background:#1b1e20;border:1px solid #292d30;border-radius:20px;padding:8px 11px;font-size:12px;color:#ddd}
+    .iconbtn{width:38px;height:38px;border-radius:50%;background:#191c1e;display:grid;place-items:center;font-size:18px}
+    .page{display:none}.page.active{display:block}
+    .hero{border:1px solid #242a24;background:radial-gradient(ellipse at 80% 0%,rgba(156,255,89,.13),transparent 55%),linear-gradient(145deg,#151b12,#0b0e0b);border-radius:24px;padding:18px;margin:8px 0 16px}
+    .hero-row{display:flex;justify-content:space-between;align-items:center}
+    .hero .eyebrow{font-size:11px;color:#9da59a}.hero h2{font-size:22px;margin:8px 0 4px;letter-spacing:-.7px}.hero p{font-size:12px;color:#a6aaa5;margin:0}
+    .face{width:58px;height:58px;border:3px solid var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:29px;box-shadow:0 0 24px #9cff5933}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.section-head h3{font-size:16px;margin:0}.section-head button{background:transparent;color:#aeb3b7;font-size:12px}
+    .mood-list{display:grid;gap:10px}
+    .mood-card{border:1px solid #242729;border-radius:19px;padding:14px;background:linear-gradient(145deg,#171a1c,#0d0f10);display:flex;align-items:center;gap:12px;min-height:82px}
+    .mood-card .mood-face{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:#222;color:var(--green)}
+    .mood-card .details{flex:1;min-width:0}.mood-card small{font-size:10px;color:#8e9498}.mood-card strong{display:block;font-size:14px;margin:4px 0}.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.tag{font-size:10px;color:#c3c6c8;background:#272a2c;border-radius:12px;padding:5px 8px}
+    .mood-card .score{font-size:26px;font-weight:700;color:var(--green)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{background:linear-gradient(145deg,#17191b,#0d0f10);border:1px solid #242729;border-radius:21px;padding:15px;min-height:112px}
+    .stat .label{font-size:11px;color:#a3a8ab}.stat .value{font-size:29px;font-weight:700;letter-spacing:-1px;margin:14px 0 5px}.stat .foot{font-size:10px;color:#777e82}
+    .chart-card{background:#0d0f10;border:1px solid #222629;border-radius:22px;padding:15px;margin-top:12px}
+    .chart-title{font-size:13px;font-weight:600;margin-bottom:12px}
+    .chart{width:100%;height:175px;display:block}
+    .habit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .habit{border-radius:20px;padding:12px;background:linear-gradient(145deg,#191b1d,#101214);border:1px solid #2a2d2f;min-width:0}
+    .habit-top{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}.habit-emoji{font-size:15px}
+    .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 10px}
+    .cell{aspect-ratio:1;border-radius:3px;background:#292d30;opacity:.95}
+    .habit button{width:100%;height:34px;border-radius:12px;background:#e8e9e9;color:#111;font-size:11px;font-weight:700}
+    .habit.done button{background:#252b22;color:var(--green);border:1px solid #536a3f}
+    .habit.done{border-color:#526344}
+    .tabs{position:fixed;z-index:10;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(528px,calc(100% - 28px));height:62px;border:1px solid #33383b;background:var(--nav);backdrop-filter:blur(20px);border-radius:24px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 12px 40px #0009}
+    .tab{height:50px;min-width:58px;background:transparent;color:#81878b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px}
+    .tab span:first-child{font-size:19px}.tab.active{color:#fff}.tab.active span:first-child{color:var(--green)}
+    .add-fab{position:fixed;right:max(calc((100vw - 528px)/2 + 5px),20px);bottom:calc(82px + env(safe-area-inset-bottom));width:49px;height:49px;border-radius:50%;background:#f4f5f4;color:#101212;font-size:29px;box-shadow:0 5px 20px #0008;z-index:9}
+    .mood-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+    .mood-option{background:#141719;border:1px solid #2b3032;border-radius:18px;padding:16px 8px;text-align:center}.mood-option .big{font-size:28px;display:block;margin-bottom:7px}.mood-option.selected{border-color:var(--green);background:#182116}.mood-option small{font-size:11px;color:#b9bec0}
+    .field{margin:14px 0}.field label{display:block;font-size:12px;color:#a7adb0;margin-bottom:8px}.field input,.field textarea{width:100%;background:#15181a;border:1px solid #303639;border-radius:14px;color:#fff;padding:13px;outline:none}.field textarea{resize:vertical;min-height:76px}
+    .chips{display:flex;flex-wrap:wrap;gap:7px}.chip{padding:9px 12px;background:#202426;border:1px solid #303639;border-radius:18px;color:#c5c9ca;font-size:11px}.chip.selected{border-color:var(--green);color:var(--green);background:#182117}
+    .primary{width:100%;background:#f4f5f4;color:#111;border-radius:18px;padding:15px;font-size:13px;font-weight:700;margin-top:16px}
+    .calendar-wrap{overflow:hidden;background:#101315;border:1px solid #262b2e;border-radius:22px;padding:14px}
+    .calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.calendar-head strong{font-size:15px}.calendar-head button{background:#24282a;border-radius:50%;width:30px;height:30px}
+    .weekdays,.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.weekdays{margin-bottom:8px}.weekdays span{text-align:center;color:#81888c;font-size:10px}
+    .day{aspect-ratio:1;border-radius:8px;background:#24292b;display:grid;place-items:center;font-size:10px;color:#aeb4b6}.day.today{outline:1px solid var(--green)}.day.has{background:#41652e;color:#fff}.day.empty{background:transparent}
+    .empty{text-align:center;padding:38px 20px;color:#858b8f;font-size:13px}
+    .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#e9eee7;color:#111;padding:11px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .modal{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}.sheet{width:min(560px,100%);background:#111517;border:1px solid #33393c;border-radius:26px;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}.sheet-head{display:flex;justify-content:space-between;align-items:center}.sheet h2{font-size:18px;margin:0}.close{background:#282d30;width:32px;height:32px;border-radius:50%;font-size:18px}
+    .install-note{background:#172018;border:1px solid #3c5534;border-radius:16px;padding:12px;color:#cfe7c3;font-size:11px;line-height:1.5;margin-top:14px}
+    @media(min-width:600px){.app{padding-top:28px}.tabs{bottom:18px}.add-fab{bottom:90px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><button class="iconbtn" id="topMenu" aria-label="Меню">☰</button><h1 id="pageTitle">Сегодня</h1><button class="pill" id="streakPill">♨ 0</button></header>
+
+  <main>
+    <section class="page active" id="page-journal">
+      <div class="hero"><div class="hero-row"><div><div class="eyebrow" id="todayDate">СЕГОДНЯ</div><h2 id="heroTitle">Как ты сегодня?</h2><p id="heroSubtitle">Один короткий чек-ин — и день сохранён.</p></div><div class="face">☻</div></div></div>
+      <div class="section-head"><h3>Последние записи</h3><button data-go="analyze">Аналитика →</button></div>
+      <div class="mood-list" id="recentMoods"></div>
+      <div class="section-head"><h3>Твоя неделя</h3><button data-go="habits">Привычки →</button></div>
+      <div class="grid2" id="miniStats"></div>
+    </section>
+
+    <section class="page" id="page-habits">
+      <div class="section-head"><h3>Мои привычки</h3><button id="manageHabits">Изменить</button></div>
+      <div class="habit-grid" id="habitGrid"></div>
+      <div class="install-note">Отмечай привычки каждый день. Цветные клетки показывают историю выполнения.</div>
+    </section>
+
+    <section class="page" id="page-analyze">
+      <div class="section-head"><h3>Настроение со временем</h3><button id="periodButton">Неделя⌄</button></div>
+      <div class="chart-card"><div class="chart-title">Mood over time</div><svg class="chart" id="moodChart" viewBox="0 0 320 175" preserveAspectRatio="none"></svg></div>
+      <div class="grid2" id="analysisStats" style="margin-top:12px"></div>
+      <div class="section-head"><h3>Активность за месяц</h3><span class="subtle" id="monthCount"></span></div>
+      <div class="calendar-wrap" id="monthCalendar"></div>
+    </section>
+
+    <section class="page" id="page-calendar">
+      <div class="section-head"><h3>Твой календарь</h3><span class="subtle">История чек-инов</span></div>
+      <div class="calendar-wrap" id="bigCalendar"></div>
+      <div class="section-head"><h3>Итоги</h3></div><div class="grid2" id="calendarStats"></div>
+    </section>
+  </main>
+</div>
+
+<button class="add-fab" id="addButton" aria-label="Добавить">+</button>
+<nav class="tabs">
+  <button class="tab active" data-tab="journal"><span>▤</span><span>Дневник</span></button>
+  <button class="tab" data-tab="analyze"><span>⌁</span><span>Анализ</span></button>
+  <button class="tab" data-tab="habits"><span>▦</span><span>Привычки</span></button>
+  <button class="tab" data-tab="calendar"><span>▣</span><span>Календарь</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="moodModal"><div class="sheet">
+  <div class="sheet-head"><h2>Новый чек-ин</h2><button class="close" data-close="moodModal">×</button></div>
+  <p class="subtle">Как ты себя чувствуешь?</p>
+  <div class="mood-picker" id="moodPicker">
+    <button class="mood-option" data-score="2"><span class="big" style="color:#ff9238">☹</span><small>Тяжело</small></button>
+    <button class="mood-option" data-score="4"><span class="big" style="color:#78d8ff">◔</span><small>Так себе</small></button>
+    <button class="mood-option" data-score="6"><span class="big" style="color:#a995ff">☻</span><small>Нормально</small></button>
+    <button class="mood-option" data-score="7"><span class="big" style="color:#9cff59">☻</span><small>Хорошо</small></button>
+    <button class="mood-option" data-score="9"><span class="big" style="color:#f4df43">☺</span><small>Отлично</small></button>
+    <button class="mood-option" data-score="10"><span class="big" style="color:#ff5b83">✦</span><small>Супер</small></button>
+  </div>
+  <div class="field"><label>Пара мыслей (необязательно)</label><textarea id="moodNote" placeholder="Что сегодня запомнилось?"></textarea></div>
+  <div class="field"><label>Что ты делал(а)?</label><div class="chips" id="activityChips"><button class="chip">Учёба</button><button class="chip">Работа</button><button class="chip">Творчество</button><button class="chip">Спорт</button><button class="chip">Отдых</button><button class="chip">Общение</button></div></div>
+  <button class="primary" id="saveMood">Сохранить чек-ин</button>
+</div></div>
+
+<div class="modal" id="habitModal"><div class="sheet">
+  <div class="sheet-head"><h2 id="habitModalTitle">Новая привычка</h2><button class="close" data-close="habitModal">×</button></div>
+  <div class="field"><label>Название</label><input id="habitName" maxlength="30" placeholder="Например, Читать 20 минут"></div>
+  <div class="field"><label>Эмодзи</label><input id="habitEmoji" maxlength="4" value="✦"></div>
+  <div class="field"><label>Цвет</label><div class="chips" id="colorChips"><button class="chip selected" data-color="#ff9238">Оранжевый</button><button class="chip" data-color="#78d8ff">Голубой</button><button class="chip" data-color="#a995ff">Фиолетовый</button><button class="chip" data-color="#ff5b83">Розовый</button><button class="chip" data-color="#9cff59">Зелёный</button><button class="chip" data-color="#f4df43">Жёлтый</button></div></div>
+  <button class="primary" id="saveHabit">Добавить привычку</button>
+</div></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const today = () => new Date().toISOString().slice(0,10);
+  const dateLabel = d => new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  const uid = () => Math.random().toString(36).slice(2,10);
+  const defaults = [
+    {id:'h1',name:'Утренняя пробежка',emoji:'🏃',color:'#ff9238',logs:[]},
+    {id:'h2',name:'Пить воду',emoji:'💧',color:'#78d8ff',logs:[]},
+    {id:'h3',name:'Читать 20 мин',emoji:'📖',color:'#a995ff',logs:[]},
+    {id:'h4',name:'Медитация',emoji:'🧘',color:'#ff5b83',logs:[]},
+    {id:'h5',name:'Без сахара',emoji:'🍃',color:'#9cff59',logs:[]},
+    {id:'h6',name:'Растяжка',emoji:'✦',color:'#f4df43',logs:[]}
+  ];
+  let data;
+  try { data = JSON.parse(localStorage.getItem('mood-habit-data')) || null; } catch(e) {}
+  if(!data) data={habits:defaults,moods:[]};
+  const save=()=>localStorage.setItem('mood-habit-data',JSON.stringify(data));
+  let selectedScore=7, editHabit=null, selectedColor='#ff9238';
+  const moodText=s=>s>=9?'Отлично':s>=7?'Хорошо':s>=5?'Нормально':s>=3?'Так себе':'Тяжело';
+  const moodColor=s=>s>=9?'#f4df43':s>=7?'#9cff59':s>=5?'#a995ff':s>=3?'#78d8ff':'#ff9238';
+  const moodFace=s=>s>=9?'☺':s>=7?'☻':s>=5?'◔':'☹';
+  const showToast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)};
+  const open=id=>$('#'+id).classList.add('open');
+  const close=id=>$('#'+id).classList.remove('open');
+  const nav=tab=>{
+    $$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+tab));
+    $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    $('#pageTitle').textContent=({journal:'Дневник',habits:'Привычки',analyze:'Анализ',calendar:'Календарь'})[tab];
+    $('#addButton').style.display=tab==='habits'?'block':tab==='journal'?'block':'none';
+    render();
+  };
+  const last7=()=>Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return d.toISOString().slice(0,10)});
+  function render(){
+    const now=today(), moods=[...data.moods].sort((a,b)=>b.date.localeCompare(a.date));
+    $('#todayDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+    $('#streakPill').textContent='♨ '+streak();
+    const todayMood=moods.find(m=>m.date===now);
+    $('#heroTitle').textContent=todayMood?'Сегодня ты чувствуешь себя: '+moodText(todayMood.score):'Как ты сегодня?';
+    $('#heroSubtitle').textContent=todayMood?'Чек-ин сохранён. Можно добавить ещё одну запись.':'Один короткий чек-ин — и день сохранён.';
+    $('#recentMoods').innerHTML=moods.slice(0,5).map(m=>`<article class="mood-card"><div class="mood-face" style="color:${moodColor(m.score)}">${moodFace(m.score)}</div><div class="details"><small>${dateLabel(m.date)} · ${m.time||'сегодня'}</small><strong style="color:${moodColor(m.score)}">${moodText(m.score)}</strong><div class="tags">${(m.tags||[]).slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('')}</div>${m.note?`<small>${escapeHtml(m.note)}</small>`:''}</div><div class="score" style="color:${moodColor(m.score)}">${m.score}</div></article>`).join('') || '<div class="empty">Пока нет записей. Добавь первый чек-ин.</div>';
+    const week=last7(), done=week.reduce((n,d)=>n+data.habits.filter(h=>h.logs.includes(d)).length,0);
+    $('#miniStats').innerHTML=stat('Среднее настроение',moods.length?(moods.reduce((s,m)=>s+m.score,0)/moods.length).toFixed(1):'—','за всё время')+stat('Привычки',done,'отметок за 7 дней');
+    $('#habitGrid').innerHTML=data.habits.map(h=>habitCard(h)).join('')||'<div class="empty">Добавь свою первую привычку кнопкой +</div>';
+    $('#analysisStats').innerHTML=stat('Средняя оценка',moods.length?(moods.reduce((s,m)=>s+m.score,0)/moods.length).toFixed(1):'—','по всем чек-инам')+stat('Всего записей',moods.length,'сохранено');
+    $('#monthCount').textContent=data.moods.length+' чек-инов';
+    $('#monthCalendar').innerHTML=calendarHTML(new Date().getFullYear(),new Date().getMonth());
+    $('#bigCalendar').innerHTML=calendarHTML(new Date().getFullYear(),new Date().getMonth());
+    $('#calendarStats').innerHTML=stat('Серия дней',streak(),'подряд с отметками')+stat('Всего привычек',data.habits.length,'активных');
+    drawChart();
+  }
+  function stat(label,value,foot){return `<div class="stat"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot}</div></div>`}
+  function habitCard(h){
+    const days=Array.from({length:28},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(27-i));return d.toISOString().slice(0,10)});
+    const count=h.logs.length, done=h.logs.includes(today());
+    return `<article class="habit ${done?'done':''}" style="--habit:${h.color}"><div class="habit-top"><span class="habit-emoji">${h.emoji}</span><span>${escapeHtml(h.name)}</span><button aria-label="Редактировать" data-edit="${h.id}" style="margin-left:auto;background:transparent;color:#92999d">···</button></div><div class="heat">${days.map(d=>`<span class="cell" style="background:${h.logs.includes(d)?h.color:'#282d30'};opacity:${h.logs.includes(d)?1:.75}"></span>`).join('')}</div><button data-toggle="${h.id}">${done?'✓ Выполнено': 'Отметить'} · ${count}</button></article>`;
+  }
+  function calendarHTML(year,month){
+    const first=new Date(year,month,1), total=new Date(year,month+1,0).getDate(), offset=(first.getDay()+6)%7;
+    const active=new Set(data.moods.map(m=>m.date));
+    let cells=Array(offset).fill('<span class="day empty"></span>');
+    for(let i=1;i<=total;i++){let d=`${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;cells.push(`<span class="day ${active.has(d)?'has':''} ${d===today()?'today':''}">${i}</span>`)}
+    return `<div class="calendar-head"><strong>${first.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</strong><span class="subtle">${active.size} активных дней</span></div><div class="weekdays">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span>${x}</span>`).join('')}</div><div class="month-grid">${cells.join('')}</div>`;
+  }
+  function drawChart(){
+    const svg=$('#moodChart'), recent=[...data.moods].sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);
+    if(!recent.length){svg.innerHTML='<text x="160" y="85" fill="#777" text-anchor="middle" font-size="12">Добавь чек-ин, чтобы увидеть график</text>';return}
+    const vals=recent.map(m=>m.score), pts=vals.map((v,i)=>[18+i*(284/Math.max(1,vals.length-1)),145-(v/10)*125]);
+    const path=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');
+    svg.innerHTML=`${[2,4,6,8,10].map(v=>`<line x1="12" y1="${145-v*12.5}" x2="308" y2="${145-v*12.5}" stroke="#252a2c" stroke-dasharray="2 5"/>`).join('')}<path d="${path}" fill="none" stroke="#9cff59" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${moodColor(vals[i])}" stroke="#111" stroke-width="2"/>`).join('')}<text x="12" y="168" fill="#777" font-size="9">${dateLabel(recent[0].date)}</text><text x="308" y="168" text-anchor="end" fill="#777" font-size="9">${dateLabel(recent.at(-1).date)}</text>`;
+  }
+  function streak(){let n=0,d=new Date();if(!data.moods.some(m=>m.date===today()))d.setDate(d.getDate()-1);while(true){let key=d.toISOString().slice(0,10);if(!data.moods.some(m=>m.date===key))break;n++;d.setDate(d.getDate()-1)}return n}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  $$('.tab').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.tab)));
+  $$('[data-go]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.go)));
+  $('#addButton').addEventListener('click',()=>{if($('.page.active').id==='page-habits'){editHabit=null;$('#habitModalTitle').textContent='Новая привычка';$('#habitName').value='';$('#habitEmoji').value='✦';$('#saveHabit').textContent='Добавить привычку';open('habitModal')}else{selectedScore=7;$$('.mood-option').forEach(x=>x.classList.toggle('selected',x.dataset.score==='7'));$('#moodNote').value='';$$('.chip').forEach(x=>x.classList.remove('selected'));open('moodModal')}});
+  $('#moodPicker').addEventListener('click',e=>{let b=e.target.closest('[data-score]');if(!b)return;selectedScore=+b.dataset.score;$$('.mood-option').forEach(x=>x.classList.toggle('selected',x===b))});
+  $('#activityChips').addEventListener('click',e=>{let b=e.target.closest('.chip');if(b)b.classList.toggle('selected')});
+  $('#saveMood').addEventListener('click',()=>{let tags=$$('#activityChips .selected').map(x=>x.textContent);data.moods.push({id:uid(),date:today(),time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),score:selectedScore,note:$('#moodNote').value.trim(),tags});save();close('moodModal');render();showToast('Чек-ин сохранён')});
+  $('#habitGrid').addEventListener('click',e=>{
+    let toggle=e.target.closest('[data-toggle]');if(toggle){let h=data.habits.find(x=>x.id===toggle.dataset.toggle);h.logs=h.logs||[];if(h.logs.includes(today()))h.logs=h.logs.filter(d=>d!==today());else h.logs.push(today());save();render();showToast('Привычка обновлена');return}
+    let edit=e.target.closest('[data-edit]');if(edit){let h=data.habits.find(x=>x.id===edit.dataset.edit);editHabit=h.id;$('#habitModalTitle').textContent='Изменить привычку';$('#habitName').value=h.name;$('#habitEmoji').value=h.emoji;selectedColor=h.color;$('#saveHabit').textContent='Сохранить изменения';open('habitModal')}
+  });
+  $('#colorChips').addEventListener('click',e=>{let b=e.target.closest('[data-color]');if(!b)return;selectedColor=b.dataset.color;$$('#colorChips .chip').forEach(x=>x.classList.toggle('selected',x===b))});
+  $('#saveHabit').addEventListener('click',()=>{let name=$('#habitName').value.trim();if(!name){showToast('Введи название привычки');return}if(editHabit){let h=data.habits.find(x=>x.id===editHabit);h.name=name;h.emoji=$('#habitEmoji').value||'✦';h.color=selectedColor}else data.habits.push({id:uid(),name,emoji:$('#habitEmoji').value||'✦',color:selectedColor,logs:[]});save();close('habitModal');render();showToast('Сохранено')});
+  $('#manageHabits').addEventListener('click',()=>{let name=prompt('Введи название привычки для удаления:');if(!name)return;let idx=data.habits.findIndex(h=>h.name.toLowerCase()===name.toLowerCase());if(idx>=0&&confirm('Удалить привычку «'+data.habits[idx].name+'»?')){data.habits.splice(idx,1);save();render();showToast('Привычка удалена')}else showToast('Привычка не найдена')});
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+  $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+  $('#periodButton').addEventListener('click',()=>showToast('Показаны последние 7 записей'));
+  $('#topMenu').addEventListener('click',()=>{if(confirm('Сбросить все данные приложения? Это действие нельзя отменить.')){localStorage.removeItem('mood-habit-data');data={habits:defaults.map(h=>({...h,logs:[]})),moods:[]};save();render();showToast('Данные сброшены')}});
+  render();
+  if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
